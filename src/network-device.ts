@@ -212,7 +212,7 @@ export default class NetworkDevice {
         "Waiting for wake grace time (%dms)",
         this.config.wakeGraceTime
       )
-      await wait(this.config.wakeGraceTime)
+      await this.waitForGraceTime(true, this.config.wakeGraceTime)
     }
 
     // Wake up using a wake command if available
@@ -274,13 +274,55 @@ export default class NetworkDevice {
         "Waiting for shutdown grace time (%dms)",
         this.config.shutdownGraceTime
       )
-      await wait(this.config.shutdownGraceTime)
+      await this.waitForGraceTime(false, this.config.shutdownGraceTime)
     } else {
       this.log.warn("No way of shutting down the device was configured")
       this.setStatus(NetworkDeviceStatus.Online)
     }
 
     if (this.pinger) this.pinger.start()
+  }
+
+  /**
+   * Wait for a grace time. If endGraceTimeEarly is enabled and a pinger is
+   * configured, keep polling the device during the grace time and return as
+   * soon as it reaches the expected state - after pingsToChange consecutive
+   * matching pings, or one successful/failed pingCommand.
+   * @param expectOnline The state the device is expected to reach.
+   * @param graceTime The maximum time to wait, in milliseconds.
+   */
+  async waitForGraceTime(
+    expectOnline: boolean,
+    graceTime: number
+  ): Promise<void> {
+    if (!this.config.endGraceTimeEarly || !this.pinger) {
+      await wait(graceTime)
+      return
+    }
+
+    const pinger = this.pinger
+    const required = this.config.pingCommand ? 1 : this.config.pingsToChange
+    const deadline = Date.now() + graceTime
+    let matches = 0
+
+    while (Date.now() < deadline) {
+      const isOnline = this.config.pingCommand
+        ? await pinger.executePingCommand()
+        : await pinger.ping()
+
+      matches = isOnline === expectOnline ? matches + 1 : 0
+      if (matches >= required) {
+        this.log.info(
+          "Device is %s - ending grace time early",
+          expectOnline ? "online" : "offline"
+        )
+        return
+      }
+
+      const remaining = deadline - Date.now()
+      if (remaining <= 0) break
+      await wait(Math.min(this.config.pingInterval, remaining))
+    }
   }
 
   // Called by homebridge to retrieve available services
