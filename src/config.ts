@@ -31,6 +31,7 @@ export class NetworkDeviceConfig {
   logLevel: NetworkDeviceLogLevel = NetworkDeviceLogLevel.Info
 
   returnEarly = false
+  endGraceTimeEarly = false
 
   constructor(config: AccessoryConfig) {
     // WARNING!
@@ -112,6 +113,11 @@ export class NetworkDeviceConfig {
     this.logLevel = this.getLogLevel(config, "logLevel", this.logLevel)
 
     this.returnEarly = this.getBoolean(config, "returnEarly", this.returnEarly)
+    this.endGraceTimeEarly = this.getBoolean(
+      config,
+      "endGraceTimeEarly",
+      this.endGraceTimeEarly
+    )
   }
 
   private getString(
