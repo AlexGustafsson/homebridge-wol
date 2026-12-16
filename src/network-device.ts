@@ -302,10 +302,10 @@ export default class NetworkDevice {
 
     const pinger = this.pinger
     const required = this.config.pingCommand ? 1 : this.config.pingsToChange
-    const deadline = Date.now() + graceTime
+    const deadline = performance.now() + graceTime
     let matches = 0
 
-    while (Date.now() < deadline) {
+    while (performance.now() < deadline) {
       const isOnline = this.config.pingCommand
         ? await pinger.executePingCommand()
         : await pinger.ping()
@@ -319,7 +319,7 @@ export default class NetworkDevice {
         return
       }
 
-      const remaining = deadline - Date.now()
+      const remaining = deadline - performance.now()
       if (remaining <= 0) break
       await wait(Math.min(this.config.pingInterval, remaining))
     }
