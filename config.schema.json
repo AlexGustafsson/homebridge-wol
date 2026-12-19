@@ -157,6 +157,12 @@
         "description": "Whether or not to let the plugin return early to mitigate Siri issue (see https://github.com/AlexGustafsson/homebridge-wol/issues/85).",
         "type": "boolean",
         "default": false
+      },
+      "endGraceTimeEarly": {
+        "title": "End grace time early",
+        "description": "Keep pinging during the wake and shutdown grace times and end them as soon as the device reaches the expected state (pingsToChange consecutive matching pings, or one pingCommand result). The grace times become a maximum wait.",
+        "type": "boolean",
+        "default": false
       }
     }
   },
@@ -302,7 +308,13 @@
       "type": "fieldset",
       "expandable": true,
       "title": "Miscellaneous",
-      "items": ["returnEarly", "manufacturer", "model", "serialNumber"]
+      "items": [
+        "returnEarly",
+        "endGraceTimeEarly",
+        "manufacturer",
+        "model",
+        "serialNumber"
+      ]
     }
   ]
 }

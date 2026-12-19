@@ -168,6 +168,7 @@ _Note: these settings render those mentioned in the above section useless._
 | Key         | Description                                                                                                                                                |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | returnEarly | Whether or not to let the plugin return early to mitigate Siri issue (see https://github.com/AlexGustafsson/homebridge-wol/issues/85). Defaults to `false` |
+| endGraceTimeEarly | Keep pinging during the wake and shutdown grace times and end them as soon as the device reaches the expected state (`pingsToChange` consecutive matching pings, or one `pingCommand` result). The grace times become a maximum wait. Defaults to `false` |
 
 <a id="lifecycle"></a>
 
@@ -182,6 +183,8 @@ This pinging will result in state changes between online and offline.
 Whenever you flick a switch to its on position via HomeKit, the device is marked as "turning on". Then a WoL packet is sent to the device if a MAC address is configured and if a `startCommand` is configured, it is also executed immediately. After the device has been started, it is marked as online. Then the plugin will wait for the time configured by `wakeGraceTime` (defaults to 45s). If a `wakeCommand` is configured, it will be called after the wait is over. Once all commands are completed, the device will be monitored again by the pinger - switching its state automatically.
 
 Whenever you flick a switch to its off position via HomeKit, the device is immediately marked as turning off. A shutdown command is executed if it is configured. After the command's completion (or directly if none is configured), the plugin will wait for `shutdownGraceTime` (defaults to 15s) before continuing to monitor the device using the configured pinging method.
+
+If `endGraceTimeEarly` is enabled, the device is pinged during both grace times and the grace time ends as soon as the device reaches the expected state (online after waking, offline after shutting down). This lets the state update, and the switch be used again, as soon as the device has actually changed state instead of after the full grace time.
 
 <a id="faq"></a>
 
