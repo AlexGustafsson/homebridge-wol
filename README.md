@@ -165,9 +165,9 @@ _Note: these settings render those mentioned in the above section useless._
 
 #### Miscellaneous
 
-| Key         | Description                                                                                                                                                |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| returnEarly | Whether or not to let the plugin return early to mitigate Siri issue (see https://github.com/AlexGustafsson/homebridge-wol/issues/85). Defaults to `false` |
+| Key               | Description                                                                                                                                                                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| returnEarly       | Whether or not to let the plugin return early to mitigate Siri issue (see https://github.com/AlexGustafsson/homebridge-wol/issues/85). Defaults to `false`                                                                                                |
 | endGraceTimeEarly | Keep pinging during the wake and shutdown grace times and end them as soon as the device reaches the expected state (`pingsToChange` consecutive matching pings, or one `pingCommand` result). The grace times become a maximum wait. Defaults to `false` |
 
 <a id="lifecycle"></a>
